@@ -94,7 +94,8 @@ namespace Malang.EditorTools
                 BuildStage1(screens, config),
                 BuildStage2(screens),
                 BuildStage3(screens),
-                BuildResult(screens)
+                BuildResult(screens),
+                BuildReport(screens)
             };
 
             SetArray(router, "screens", all);
@@ -231,15 +232,69 @@ namespace Malang.EditorTools
             Place(RadialImg(squish, "Mouth", Palette.Navy, Ring, 1, 0.5f), Center, Center, P(100f, 130f),
                 new Vector2(22f * s, 18f * s));
 
+            // 졸린 눈 (감은 눈 두 줄 + Zzz), 처음엔 숨김
+            RectTransform sleepy = Node("SleepyEyes", squish);
+            sleepy.anchorMin = sleepy.anchorMax = Center;
+            sleepy.sizeDelta = Vector2.zero;
+            Place(RoundImg(sleepy, "LidL", Palette.Navy, 4f * s), Center, Center, P(76f, 110f),
+                new Vector2(26f * s, 7f * s));
+            Place(RoundImg(sleepy, "LidR", Palette.Navy, 4f * s), Center, Center, P(124f, 110f),
+                new Vector2(26f * s, 7f * s));
+            LocText zzz = Txt(sleepy, "Zzz", "", FontRole.Title, 34f * s, Palette.Navy);
+            Place(zzz, Center, Center, P(172f, 30f), new Vector2(80f * s, 50f * s));
+            zzz.SetRaw("Z z");
+            sleepy.gameObject.SetActive(false);
+
+            // 새싹 (레벨 sproutLevel 부터): 줄기 + 잎 두 장, 기준점이 머리 위라 아래에서 돋아난다
+            RectTransform sprout = Place(Node("Sprout", squish), Center, BottomCenter, P(100f, 40f),
+                new Vector2(70f * s, 52f * s));
+            Place(RoundImg(sprout, "Stem", Palette.GreenDeep, 3f * s), BottomCenter, BottomCenter, Vector2.zero,
+                new Vector2(7f * s, 34f * s));
+            Image leafL = Img(sprout, "LeafL", Palette.Green, Circle);
+            Place(leafL, BottomCenter, Center, new Vector2(-14f * s, 36f * s), new Vector2(30f * s, 17f * s));
+            leafL.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 28f);
+            Image leafR = Img(sprout, "LeafR", Palette.Green, Circle);
+            Place(leafR, BottomCenter, Center, new Vector2(14f * s, 38f * s), new Vector2(30f * s, 17f * s));
+            leafR.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -28f);
+            sprout.gameObject.SetActive(false);
+
             return root;
         }
 
         /// <summary>힘에 따라 눌리는 캐릭터.</summary>
         private static CharacterView AddSquish(RectTransform character)
         {
+            return AddCharacterView(character, true);
+        }
+
+        /// <summary>캐릭터 컴포넌트: 눌림(follow 면 실시간 힘), 졸린 눈, 새싹.</summary>
+        private static CharacterView AddCharacterView(RectTransform character, bool follow)
+        {
             var view = character.gameObject.AddComponent<CharacterView>();
-            Set(view, "squish", character.Find("Squish"));
+            Transform squish = character.Find("Squish");
+            Set(view, "squish", squish);
+            Set(view, "eyesOpen", squish.Find("Eyes").gameObject);
+            Set(view, "eyesSleepy", squish.Find("SleepyEyes").gameObject);
+            Set(view, "sprout", squish.Find("Sprout"));
+            var so = new SerializedObject(view);
+            so.FindProperty("followGrip").boolValue = follow;
+            so.ApplyModifiedPropertiesWithoutUndo();
             return view;
+        }
+
+        /// <summary>레벨 원 (흰 테두리 + 노란 원 + "Lv" + 숫자). 숫자 LocText 를 돌려준다.</summary>
+        private static LocText LevelBadge(Transform parent, Vector2 anchor, Vector2 pivot, Vector2 position, float size)
+        {
+            float k = size / 134f;
+            Image ring = Img(parent, "LevelBadge", Palette.White, Circle);
+            Place(ring, anchor, pivot, position, new Vector2(size, size));
+            Image fill = Img(ring.transform, "Fill", Palette.Yellow, Circle);
+            Stretch(fill.rectTransform, 10f * k, 10f * k, 10f * k, 10f * k);
+            Place(Txt(fill.transform, "Lv", "main.lv", FontRole.Title, 32f * k, Palette.LevelText), Center,
+                Center, new Vector2(0f, 24f * k), new Vector2(110f * k, 36f * k));
+            LocText number = Txt(fill.transform, "Number", "", FontRole.Title, 52f * k, Palette.LevelText);
+            Place(number, Center, Center, new Vector2(0f, -14f * k), new Vector2(110f * k, 56f * k));
+            return number;
         }
 
         // ---------- 화면: 부트 ----------
@@ -269,16 +324,46 @@ namespace Malang.EditorTools
                 40f, Palette.Navy);
             Place(chip.Rect, TopLeft, TopLeft, new Vector2(Margin, -TopY), chip.Rect.sizeDelta);
 
-            AddSquish(BuildCharacter(root, "Character", new Vector2(0f, 120f), 380f));
-            Place(Txt(root, "Instruction", "cal.rest", FontRole.Title, 58f, Palette.Navy), Center, Center,
-                new Vector2(0f, -150f), new Vector2(1600f, 80f));
+            CharacterView view = AddCharacterView(BuildCharacter(root, "Character", new Vector2(0f, 170f), 380f), false);
 
-            Pill pill;
-            Button done = Btn(root, "DoneButton", Palette.Yellow, Palette.YellowShadow, 96f, 69f, "common.next",
-                FontRole.Title, 44f, Palette.ButtonText, out pill);
-            Place(pill.Rect, BottomRight, BottomRight, new Vector2(-Margin, BottomY), pill.Rect.sizeDelta);
-            Set(screen, "doneButton", done);
+            LocText instruction = Txt(root, "Instruction", "cal.rest", FontRole.Title, 66f, Palette.Navy);
+            Place(instruction, Center, Center, new Vector2(0f, -90f), new Vector2(1700f, 90f));
+            LocText sub = Txt(root, "Sub", "cal.restSub", FontRole.Body, 38f, Palette.SubText);
+            Place(sub, Center, Center, new Vector2(0f, -170f), new Vector2(1600f, 56f));
 
+            // 시간 진행 막대 (휴식·꾹 단계)
+            Image track = RoundImg(root, "Progress", Palette.White, 16f);
+            Place(track, Center, Center, new Vector2(0f, -250f), new Vector2(720f, 32f));
+            Image fill = RoundImg(track.transform, "Fill", Palette.Pink, 11f);
+            RectTransform fillRt = fill.rectTransform;
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = new Vector2(0f, 1f);
+            fillRt.offsetMin = new Vector2(5f, 5f);
+            fillRt.offsetMax = new Vector2(-5f, -5f);
+
+            // 최대 측정 회차 점 (최대 4: 3회 + 추가 1회)
+            var dots = new Image[4];
+            for (int i = 0; i < dots.Length; i++)
+            {
+                Image ring = Img(root, "Trial" + (i + 1), Palette.Navy, Circle);
+                Place(ring, Center, Center, new Vector2((i - 1.5f) * 70f, -330f), new Vector2(44f, 44f));
+                dots[i] = Img(ring.transform, "Fill", Palette.White, Circle);
+                Stretch(dots[i].rectTransform, 6f, 6f, 6f, 6f);
+            }
+
+            // 운영자용 건너뛰기 (보정값이 이미 있거나 모의 입력일 때만 보임)
+            Pill skipPill = MakePill(root, "SkipButton", Palette.WhiteSoft, 80f, 40f, 40f, "cal.skip", FontRole.Body,
+                34f, Palette.SubText);
+            Button skip = MakeButton(skipPill, false, Color.clear);
+            Place(skipPill.Rect, BottomRight, BottomRight, new Vector2(-Margin, BottomY), skipPill.Rect.sizeDelta);
+
+            Set(screen, "skipButton", skip);
+            Set(screen, "instruction", instruction);
+            Set(screen, "subText", sub);
+            Set(screen, "progressFill", fillRt);
+            Set(screen, "progressRoot", track.gameObject);
+            SetArray(screen, "trialDots", dots);
+            Set(screen, "character", view);
             return screen;
         }
 
@@ -336,7 +421,7 @@ namespace Malang.EditorTools
             Set(lockButton, "progressRing", progress);
 
             // 캐릭터 + 이름 + 말풍선
-            AddSquish(BuildCharacter(root, "Character", new Vector2(0f, 40f), 500f));
+            CharacterView characterView = AddSquish(BuildCharacter(root, "Character", new Vector2(0f, 40f), 500f));
             Place(Txt(root, "Name", "char.name", FontRole.Title, 46f, Palette.Navy), Center, Center,
                 new Vector2(0f, -225f), new Vector2(600f, 60f));
 
@@ -358,6 +443,9 @@ namespace Malang.EditorTools
                 startPill.Rect.sizeDelta);
 
             Set(screen, "startButton", start);
+            Set(screen, "startLabel", startPill.Label);
+            Set(screen, "bubbleText", bubble.Label);
+            Set(screen, "character", characterView);
             Set(screen, "lockButton", lockButton);
             Set(screen, "guardian", guardian);
             Set(screen, "xpFill", fillRt);
@@ -1083,21 +1171,258 @@ namespace Malang.EditorTools
             RectTransform root = ScreenRoot("Result", parent);
             var screen = root.gameObject.AddComponent<ResultScreen>();
 
-            // 왼쪽 34cqw 열에 캐릭터
-            BuildCharacter(root, "Character", new Vector2(-960f + 77f + 326f, -20f), 600f);
+            // 왼쪽 34cqw 열에 캐릭터 (결과 화면에서도 쥐면 눌린다)
+            CharacterView view = AddCharacterView(
+                BuildCharacter(root, "Character", new Vector2(-960f + 77f + 326f, -20f), 600f), true);
 
-            const float rightX = 768f;
+            const float x = 768f;
+            const float colWidth = 948f;
             LocText title = Txt(root, "Title", "done.title", FontRole.Title, 77f, Palette.Navy,
                 TextAlignmentOptions.Left);
-            Place(title, MiddleLeft, MiddleLeft, new Vector2(rightX, 200f), new Vector2(1100f, 100f));
+            Place(title, MiddleLeft, MiddleLeft, new Vector2(x, 420f), new Vector2(1100f, 100f));
+
+            // 오늘 한 것 3칸 (점수만)
+            string[] statKeys = { "done.mon", "done.rocket", "done.rhythm" };
+            var statValues = new LocText[3];
+            for (int i = 0; i < 3; i++)
+            {
+                Image tile = RoundImg(root, "Stat" + (i + 1), Palette.White, 32f);
+                Place(tile, MiddleLeft, MiddleLeft, new Vector2(x + i * 324f, 250f), new Vector2(300f, 150f));
+                statValues[i] = Txt(tile.transform, "Value", "", FontRole.Title, 72f, Palette.Navy);
+                Place(statValues[i], Center, Center, new Vector2(0f, 20f), new Vector2(280f, 84f));
+                statValues[i].SetRaw("0");
+                Place(Txt(tile.transform, "Label", statKeys[i], FontRole.Body, 28f, Palette.SubText), Center, Center,
+                    new Vector2(0f, -44f), new Vector2(290f, 40f));
+            }
+
+            Pill record = MakePill(root, "NewRecord", Palette.PinkDeep, 54f, 22f, 27f, "done.newRecord",
+                FontRole.Title, 30f, Palette.White);
+            Place(record.Rect, MiddleLeft, Center, new Vector2(x + colWidth - 20f, 325f), record.Rect.sizeDelta);
+            record.Rect.localRotation = Quaternion.Euler(0f, 0f, 8f);
+
+            // 경험치 목록 (최대 5줄)
+            const int rowCount = 5;
+            var rows = new GameObject[rowCount];
+            var rowLabels = new LocText[rowCount];
+            var rowAmounts = new LocText[rowCount];
+            for (int i = 0; i < rowCount; i++)
+            {
+                Image row = RoundImg(root, "XpRow" + (i + 1), Palette.WhiteSoft, 25f);
+                Place(row, MiddleLeft, Center, new Vector2(x + colWidth * 0.5f, 110f - i * 58f),
+                    new Vector2(colWidth, 50f));
+                rowLabels[i] = Txt(row.transform, "Label", "done.xpS1", FontRole.Body, 32f, Palette.Navy,
+                    TextAlignmentOptions.Left);
+                Place(rowLabels[i], MiddleLeft, MiddleLeft, new Vector2(28f, 0f), new Vector2(700f, 44f));
+                rowAmounts[i] = Txt(row.transform, "Amount", "", FontRole.Title, 34f, Palette.GreenDeep,
+                    TextAlignmentOptions.Right);
+                Place(rowAmounts[i], new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-28f, 0f),
+                    new Vector2(200f, 44f));
+                rows[i] = row.gameObject;
+            }
+
+            // 레벨업 배너
+            Pill banner = MakePill(root, "LevelUp", Palette.Navy, 76f, 38f, 38f, "done.levelUp", FontRole.Title, 40f,
+                Palette.White);
+            Place(banner.Rect, MiddleLeft, MiddleLeft, new Vector2(x, -205f), banner.Rect.sizeDelta);
+            banner.Label.SetArgs(5);
+
+            // 레벨 원 + 경험치 바
+            LocText levelNumber = LevelBadge(root, MiddleLeft, MiddleLeft, new Vector2(x, -310f), 110f);
+            levelNumber.SetRaw("4");
+            Image xpBar = RoundImg(root, "XpBar", Palette.White, 22f);
+            Place(xpBar, MiddleLeft, MiddleLeft, new Vector2(x + 130f, -290f), new Vector2(colWidth - 130f, 44f));
+            Image xpFill = RoundImg(xpBar.transform, "Fill", Palette.Green, 16f);
+            RectTransform xpFillRt = xpFill.rectTransform;
+            xpFillRt.anchorMin = Vector2.zero;
+            xpFillRt.anchorMax = new Vector2(0.5f, 1f);
+            xpFillRt.offsetMin = new Vector2(6f, 6f);
+            xpFillRt.offsetMax = new Vector2(-6f, -6f);
+            LocText toNext = Txt(root, "ToNext", "main.toNext", FontRole.Body, 30f, Palette.SubText,
+                TextAlignmentOptions.Left);
+            Place(toNext, MiddleLeft, MiddleLeft, new Vector2(x + 130f, -342f), new Vector2(colWidth - 130f, 40f));
+            toNext.SetArgs(0);
+
+            // 버튼: 메인으로 + 치료사 화면 보기 (가로로 나란히)
+            RectTransform buttons = Node("Buttons", root);
+            Place(buttons, MiddleLeft, MiddleLeft, new Vector2(x, -465f), new Vector2(0f, 110f));
+            var layout = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 32f;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            buttons.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             Pill homePill;
-            Button home = Btn(root, "HomeButton", Palette.Yellow, Palette.YellowShadow, 110f, 77f, "done.home",
+            Button home = Btn(buttons, "HomeButton", Palette.Yellow, Palette.YellowShadow, 110f, 77f, "done.home",
                 FontRole.Title, 46f, Palette.ButtonText, out homePill);
-            Place(homePill.Rect, MiddleLeft, MiddleLeft, new Vector2(rightX, -220f), homePill.Rect.sizeDelta);
+            Pill reportPill;
+            Button report = Btn(buttons, "ReportButton", Palette.White, Palette.DisabledShadow, 96f, 56f,
+                "done.report", FontRole.Title, 38f, Palette.Navy, out reportPill);
+
+            var sfx = root.gameObject.AddComponent<AudioSource>();
+            sfx.playOnAwake = false;
 
             Set(screen, "homeButton", home);
+            Set(screen, "reportButton", report);
+            SetArray(screen, "statValues", statValues);
+            Set(screen, "newRecordBadge", record.Rect.gameObject);
+            SetArray(screen, "rows", rows);
+            SetArray(screen, "rowLabels", rowLabels);
+            SetArray(screen, "rowAmounts", rowAmounts);
+            Set(screen, "levelNumber", levelNumber);
+            Set(screen, "xpFill", xpFillRt);
+            Set(screen, "toNextText", toNext);
+            Set(screen, "levelUpBanner", banner.Rect.gameObject);
+            Set(screen, "levelUpText", banner.Label);
+            Set(screen, "character", view);
+            Set(screen, "sfx", sfx);
             return screen;
+        }
+
+        // ---------- 화면: 치료사 (어른용) ----------
+
+        private static readonly string[] MetricKeys = { "report.mAcc", "report.mHold", "report.mReps",
+            "report.mReact", "report.mTiming" };
+
+        private static ScreenBase BuildReport(Transform parent)
+        {
+            RectTransform root = ScreenRoot("Report", parent);
+            var screen = root.gameObject.AddComponent<ReportScreen>();
+
+            // 아동 화면과 구분되는 밝은 대시보드 판
+            Image panel = RoundImg(root, "Panel", new Color(0.975f, 0.975f, 1f, 0.97f), 40f);
+            Stretch(panel.rectTransform, 30f, 30f, 30f, 30f);
+            panel.raycastTarget = true;
+            Transform p = panel.transform;
+
+            Place(Txt(p, "Title", "report.title", FontRole.Title, 54f, Palette.Navy, TextAlignmentOptions.Left),
+                TopLeft, TopLeft, new Vector2(50f, -34f), new Vector2(1000f, 70f));
+            Pill chip = MakePill(p, "Chip", Palette.PurpleDeep, 50f, 24f, 25f, "report.chip", FontRole.Body, 28f,
+                Palette.White);
+            Place(chip.Rect, TopLeft, TopLeft, new Vector2(50f, -110f), chip.Rect.sizeDelta);
+
+            LocText meta = Txt(p, "Meta", "report.meta", FontRole.Body, 30f, Palette.SubText,
+                TextAlignmentOptions.Right);
+            Place(meta, TopRight, TopRight, new Vector2(-50f, -44f), new Vector2(1000f, 44f));
+            LocText points = Txt(p, "Points", "report.points", FontRole.Body, 24f, Palette.DisabledText,
+                TextAlignmentOptions.Right);
+            Place(points, TopRight, TopRight, new Vector2(-50f, -96f), new Vector2(1000f, 36f));
+
+            // 힘 곡선 카드
+            Image chart = RoundImg(p, "ChartCard", Palette.White, 28f);
+            Place(chart, TopLeft, TopLeft, new Vector2(50f, -170f), new Vector2(1110f, 690f));
+            Transform c = chart.transform;
+            Place(Txt(c, "Title", "report.curve", FontRole.Title, 34f, Palette.Navy, TextAlignmentOptions.Left),
+                TopLeft, TopLeft, new Vector2(30f, -22f), new Vector2(1000f, 50f));
+
+            RectTransform plot = Place(Node("Plot", c), TopLeft, TopLeft, new Vector2(90f, -92f),
+                new Vector2(990f, 520f));
+
+            Color[] bandColors = { Palette.Purple, Palette.Green, Palette.PinkDeep };
+            string[] bandKeys = { "report.band1", "report.band2", "report.band3" };
+            var bands = new RectTransform[3];
+            for (int i = 0; i < 3; i++)
+            {
+                Color bc = bandColors[i];
+                bc.a = 0.13f;
+                Image band = Img(plot, "Band" + (i + 1), bc);
+                bands[i] = Stretch(band.rectTransform);
+                Color lc = bandColors[i];
+                lc = Color.Lerp(lc, Palette.Navy, 0.35f);
+                Place(Txt(band.transform, "Label", bandKeys[i], FontRole.Title, 26f, lc, TextAlignmentOptions.TopLeft),
+                    TopLeft, TopLeft, new Vector2(10f, -8f), new Vector2(240f, 36f));
+            }
+
+            // 기준선: 0 · 100 (실선), 놓기 20 · 쥐기 50 (점선)
+            PlotLine(plot, "Axis0", 0f, Palette.DisabledShadow, false);
+            PlotLine(plot, "Line100", 1f, Palette.DisabledShadow, false);
+            PlotLine(plot, "Release20", 0.2f, Palette.RelaxBlue, true);
+            PlotLine(plot, "Grip50", 0.5f, Palette.GreenDeep, true);
+            float[] ticks = { 0f, 20f, 50f, 100f };
+            for (int i = 0; i < ticks.Length; i++)
+            {
+                LocText tick = Txt(plot, "Tick" + ticks[i], "", FontRole.Body, 22f, Palette.SubText,
+                    TextAlignmentOptions.Right);
+                Place(tick, new Vector2(0f, ticks[i] / 100f), new Vector2(1f, 0.5f), new Vector2(-12f, 0f),
+                    new Vector2(70f, 30f));
+                tick.SetRaw(ticks[i].ToString("0"));
+            }
+
+            RectTransform lineRt = Stretch(Node("Curve", plot));
+            var line = lineRt.gameObject.AddComponent<LineGraph>();
+            line.color = Palette.PinkDeep;
+            line.raycastTarget = false;
+            line.Thickness = 4f;
+
+            Place(Txt(c, "Note", "report.curveNote", FontRole.Body, 24f, Palette.SubText, TextAlignmentOptions.Left),
+                TopLeft, TopLeft, new Vector2(90f, -630f), new Vector2(990f, 36f));
+
+            // 지표 카드 5개
+            var values = new LocText[5];
+            for (int i = 0; i < 5; i++)
+            {
+                Image card = RoundImg(p, "Metric" + (i + 1), Palette.White, 24f);
+                Place(card, TopLeft, TopLeft, new Vector2(1190f, -170f - i * 125f), new Vector2(620f, 112f));
+                Transform m = card.transform;
+                Place(Txt(m, "Name", MetricKeys[i], FontRole.Title, 32f, Palette.Navy, TextAlignmentOptions.Left),
+                    TopLeft, TopLeft, new Vector2(24f, -14f), new Vector2(380f, 44f));
+                Place(Txt(m, "Desc", MetricKeys[i] + "Desc", FontRole.Body, 22f, Palette.SubText,
+                    TextAlignmentOptions.Left), TopLeft, TopLeft, new Vector2(24f, -64f), new Vector2(400f, 32f));
+                Place(Txt(m, "Tag", MetricKeys[i] + "Tag", FontRole.Body, 22f, Palette.PurpleDeep,
+                    TextAlignmentOptions.Right), TopRight, TopRight, new Vector2(-24f, -12f), new Vector2(220f, 30f));
+                values[i] = Txt(m, "Value", "", FontRole.Title, 44f, Palette.Navy, TextAlignmentOptions.Right);
+                Place(values[i], TopRight, TopRight, new Vector2(-24f, -46f), new Vector2(260f, 56f));
+                values[i].SetRaw("—");
+            }
+
+            // 아래: 보정 · 다음 난이도 · 저장
+            Image footer = RoundImg(p, "Footer", Palette.White, 24f);
+            Place(footer, TopLeft, TopLeft, new Vector2(50f, -885f), new Vector2(1110f, 225f));
+            string[] footerNames = { "Calibration", "DiffS2", "DiffS3", "Saved" };
+            var footerTexts = new LocText[4];
+            for (int i = 0; i < 4; i++)
+            {
+                footerTexts[i] = Txt(footer.transform, footerNames[i], "", FontRole.Body, 28f,
+                    i == 3 ? Palette.SubText : Palette.Navy, TextAlignmentOptions.Left);
+                Place(footerTexts[i], TopLeft, TopLeft, new Vector2(30f, -18f - i * 50f), new Vector2(1060f, 42f));
+            }
+
+            // 버튼: 다음 체험자 (크게) · 결과로
+            Pill nextPill;
+            Button next = Btn(p, "NextVisitorButton", Palette.Yellow, Palette.YellowShadow, 110f, 70f, "report.next",
+                FontRole.Title, 46f, Palette.ButtonText, out nextPill);
+            Place(nextPill.Rect, BottomRight, BottomRight, new Vector2(-50f, 50f), nextPill.Rect.sizeDelta);
+            Pill backPill;
+            Button back = Btn(p, "BackButton", Palette.Sky, Palette.DisabledShadow, 84f, 50f, "report.back",
+                FontRole.Title, 36f, Palette.Navy, out backPill);
+            Place(backPill.Rect, BottomRight, BottomRight, new Vector2(-50f, 195f), backPill.Rect.sizeDelta);
+
+            Set(screen, "metaText", meta);
+            Set(screen, "curve", line);
+            SetArray(screen, "stageBands", bands);
+            SetArray(screen, "metricValues", values);
+            Set(screen, "calibrationText", footerTexts[0]);
+            Set(screen, "difficultyS2Text", footerTexts[1]);
+            Set(screen, "difficultyS3Text", footerTexts[2]);
+            Set(screen, "savedText", footerTexts[3]);
+            Set(screen, "durationText", points);
+            Set(screen, "nextVisitorButton", next);
+            Set(screen, "backButton", back);
+            return screen;
+        }
+
+        /// <summary>그래프 가로 기준선 (y = 0–1). dashed 면 점선.</summary>
+        private static void PlotLine(RectTransform plot, string name, float y, Color color, bool dashed)
+        {
+            Image line = dashed ? TiledImg(plot, name, color, Dash) : Img(plot, name, color);
+            RectTransform rt = line.rectTransform;
+            rt.anchorMin = new Vector2(0f, y);
+            rt.anchorMax = new Vector2(1f, y);
+            rt.pivot = Center;
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(0f, dashed ? 6f : 2f);
         }
 
         // ---------- 보호자 모드 ----------
@@ -1111,7 +1436,7 @@ namespace Malang.EditorTools
 
             Image card = RoundImg(dim.transform, "Card", Palette.White, 40f);
             card.raycastTarget = true;
-            Place(card, Center, Center, Vector2.zero, new Vector2(1100f, 940f));
+            Place(card, Center, Center, Vector2.zero, new Vector2(1560f, 940f));
             Transform c = card.transform;
 
             Place(Txt(c, "Title", "guard.title", FontRole.Title, 58f, Palette.Navy, TextAlignmentOptions.Left),
@@ -1164,6 +1489,31 @@ namespace Malang.EditorTools
                 FontRole.Title, 40f, Palette.Navy, out soundPill);
             Place(soundPill.Rect, TopLeft, TopLeft, new Vector2(620f, -755f), soundPill.Rect.sizeDelta);
 
+            // 오른쪽 열: 부스 시연
+            const float rx = 940f;
+            Place(Txt(c, "DemoLabel", "guard.demo", FontRole.Title, 40f, Palette.PurpleDeep,
+                TextAlignmentOptions.Left), TopLeft, TopLeft, new Vector2(rx, -205f), new Vector2(560f, 60f));
+
+            Place(Txt(c, "CourseLabel", "guard.course", FontRole.Body, 40f, Palette.Navy,
+                TextAlignmentOptions.Left), TopLeft, TopLeft, new Vector2(rx, -350f), new Vector2(300f, 60f));
+            Pill coursePill;
+            Button course = Btn(c, "CourseButton", Palette.Sky, Palette.DisabledShadow, 96f, 40f, "guard.courseShort",
+                FontRole.Title, 38f, Palette.Navy, out coursePill);
+            Place(coursePill.Rect, TopLeft, TopLeft, new Vector2(rx + 250f, -330f), coursePill.Rect.sizeDelta);
+
+            Pill resetPill;
+            Button reset = Btn(c, "ResetDemoButton", Palette.Yellow, Palette.YellowShadow, 96f, 48f, "guard.resetDemo",
+                FontRole.Title, 40f, Palette.ButtonText, out resetPill);
+            Place(resetPill.Rect, TopLeft, TopLeft, new Vector2(rx, -470f), resetPill.Rect.sizeDelta);
+
+            LocText keys = Txt(c, "Hotkeys", "guard.hotkeys", FontRole.Body, 30f, Palette.SubText,
+                TextAlignmentOptions.TopLeft);
+            keys.Label.textWrappingMode = TextWrappingModes.Normal;
+            Place(keys, TopLeft, TopLeft, new Vector2(rx, -620f), new Vector2(560f, 240f));
+
+            Set(panel, "courseButton", course);
+            Set(panel, "courseState", coursePill.Label);
+            Set(panel, "resetDemoButton", reset);
             Set(panel, "router", router);
             Set(panel, "koreanButton", ko);
             Set(panel, "englishButton", en);

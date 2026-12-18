@@ -32,6 +32,7 @@ namespace Malang.UI
         private Coroutine telegraphRoutine;
 
         public override ScreenId Id => ScreenId.Stage1;
+        protected override int StageNumber => 1;
         protected override ScreenId NextScreen => ScreenId.Stage2;
 
         protected override void Awake()
@@ -72,7 +73,7 @@ namespace Malang.UI
             telegraphRoutine = null;
             ShowMonster(false);
             ResetTelegraph();
-            counterText.SetRaw(IntStrings.Get(Mathf.CeilToInt(Config.s1TimeLimitSeconds)));
+            counterText.SetRaw(IntStrings.Get(Mathf.CeilToInt(((Stage1Monster)Stage).RemainingSeconds)));
             SetKills(0);
         }
 
@@ -129,7 +130,7 @@ namespace Malang.UI
         private void SetKills(int kills)
         {
             shownKills = kills;
-            killCountText.SetRaw(IntStrings.Get(kills) + " / " + IntStrings.Get(Config.s1TargetKills));
+            killCountText.SetRaw(IntStrings.Get(kills) + " / " + IntStrings.Get(((Stage1Monster)Stage).TargetKills));
         }
 
         private void ShowMonster(bool visible)

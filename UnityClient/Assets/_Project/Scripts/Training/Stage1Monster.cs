@@ -59,7 +59,7 @@ namespace Malang.Training
         public int Tries { get; private set; }
         public int Successes { get; private set; }
         public int Repetitions { get; private set; }
-        public int TargetKills => Cfg.Game.s1TargetKills;
+        public int TargetKills => Cfg.S1TargetKills;
         public bool IsGripped => detector != null && detector.IsGripped;
 
         /// <summary>몬스터가 나와서 쥐기를 기다리는 중.</summary>
@@ -74,7 +74,7 @@ namespace Malang.Training
         public bool IsTelegraphing => phase == Phase.Telegraph;
 
         public float RemainingSeconds =>
-            timeUp ? 0f : Mathf.Max(0f, Cfg.Game.s1TimeLimitSeconds - (float)Elapsed);
+            timeUp ? 0f : Mathf.Max(0f, Cfg.S1TimeLimitSeconds - (float)Elapsed);
 
         /// <summary>몬스터가 나타남 (화면: 등장 애니메이션).</summary>
         public event Action Spawned;
@@ -112,7 +112,7 @@ namespace Malang.Training
             GripTransition transition = detector.Update(grip, t);
             GameConfig g = Cfg.Game;
 
-            if (!IsDone && Elapsed >= g.s1TimeLimitSeconds)
+            if (!IsDone && Elapsed >= Cfg.S1TimeLimitSeconds)
             {
                 timeUp = true;
                 Finish();

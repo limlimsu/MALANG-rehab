@@ -33,6 +33,7 @@ namespace Malang.Training
         }
 
         private readonly List<float> holdSamples = new List<float>();
+        private readonly List<int> outcomes = new List<int>();
         private Phase phase;
         private float holdProgress;
         private double lastInBandAt;
@@ -42,7 +43,7 @@ namespace Malang.Training
         public int Launches { get; private set; }
         public int Tries { get; private set; }
         public int Successes { get; private set; }
-        public int TargetLaunches => Cfg.Game.s2LaunchTarget;
+        public int TargetLaunches => Cfg.S2LaunchTarget;
         public float Center => Cfg.Game.s2BandCenter;
         public float Width => Cfg.S2BandWidth;
         public float Low => Center - Width * 0.5f;
@@ -69,6 +70,7 @@ namespace Malang.Training
         protected override void OnBegin()
         {
             holdSamples.Clear();
+            outcomes.Clear();
             Launches = 0;
             Tries = 0;
             Successes = 0;
@@ -160,6 +162,7 @@ namespace Malang.Training
             {
                 Launches++;
                 Successes++;
+                outcomes.Add(1);
                 InBand = false;
                 phase = Phase.Launching;
                 launchEnd = t + g.s2LaunchSequenceSeconds;
@@ -169,6 +172,7 @@ namespace Malang.Training
             else if (t - trialStart >= g.s2TrialTimeLimitSeconds)
             {
                 // 시행 실패: 힘을 뺀 뒤 다음 시행
+                outcomes.Add(0);
                 InBand = false;
                 phase = Phase.WaitRelease;
                 SetMessage(MsgRelax);
@@ -219,7 +223,8 @@ namespace Malang.Training
                 score = Launches,
                 bandWidth = Width,
                 accuracyMae = mae,
-                holdSd = sd
+                holdSd = sd,
+                outcomes = outcomes.ToArray()
             };
         }
     }

@@ -96,6 +96,20 @@ namespace Malang.Core
         public float calNearMaxPercent = 95f;
         public float calNearMaxRatio = 0.3f;
         public MaxAggregate calMaxAggregate = MaxAggregate.Max;
+        [Tooltip("최대 측정 사이 '힘 빼기'로 보는 기준: 휴식값 + (방금 피크 - 휴식값) × 이 비율 이하")]
+        [Range(0.05f, 0.9f)] public float calReleaseFraction = 0.35f;
+        [Tooltip("최대 측정 사이 힘을 못 빼도 이 시간이 지나면 다음 측정으로 (초)")]
+        public float calReleaseMaxWaitSeconds = 3f;
+        [Tooltip("최대 측정 직전 '준비…' 시간 (초)")]
+        public float calGetReadySeconds = 0.8f;
+        [Tooltip("모의 입력(0–100)일 때 쓰는 최소 범위")]
+        public float calMinRangeNormalized = 30f;
+        [Tooltip("'준비 완료!'를 보여 주는 시간 (초)")]
+        public float calReadySeconds = 1.5f;
+        [Tooltip("보정 실패 후 다시 시작하기까지 (초)")]
+        public float calRetryDelaySeconds = 1.8f;
+        [Tooltip("시작할 때마다 보정 (부스 시연: 체험자마다 손이 다르므로 켜 둔다)")]
+        public bool calibrateEachSession = true;
 
         [Header("Grip detection (1·2단계)")]
         public float gripThreshold = 50f;
@@ -198,6 +212,8 @@ namespace Malang.Core
         public float diffS3WindowStepMs = 25f;
         public float diffS3WindowMinMs = 100f;
         public float diffS3WindowMaxMs = 400f;
+        [Tooltip("최근 결과가 이 개수보다 적으면 난이도를 바꾸지 않는다 (시연 코스는 시행이 적어 2)")]
+        public int diffMinTrials = 2;
 
         [Header("Progress")]
         public int xpPerLevelLow = 150;
@@ -213,8 +229,19 @@ namespace Malang.Core
 
         [Header("Demo profile (첫 실행 · 시연용 초기화)")]
         public string demoChildCode = "DEMO-01";
+        [Tooltip("레벨 4 · 90 XP 에서 시작하면 코스 한 번(+140 이상)으로 레벨 5가 되어 새싹이 난다")]
         public int demoLevel = 4;
         public int demoXp = 90;
+        [Tooltip("시연 프로필의 '지금까지 최고 기록'(세 단계 점수 합). 이보다 높으면 새 기록")]
+        public int demoBestTotal = 8;
+
+        [Header("Demo course (부스 시연용 짧은 코스)")]
+        [Tooltip("처음 실행 때 짧은 코스로 시작할지 (보호자 모드에서 바꿀 수 있음)")]
+        public bool demoShortCourseDefault = true;
+        public int demoS1TargetKills = 5;
+        public float demoS1TimeLimitSeconds = 45f;
+        public int demoS2LaunchTarget = 2;
+        public int demoS3NoteCount = 6;
 
         [Header("Session log")]
         public int traceHz = 20;

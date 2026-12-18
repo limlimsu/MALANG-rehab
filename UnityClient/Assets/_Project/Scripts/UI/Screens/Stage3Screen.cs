@@ -63,6 +63,7 @@ namespace Malang.UI
         private Coroutine ringRoutine;
 
         public override ScreenId Id => ScreenId.Stage3;
+        protected override int StageNumber => 3;
         protected override ScreenId NextScreen => ScreenId.Result;
 
         protected override void Awake()

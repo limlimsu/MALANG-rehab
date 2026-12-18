@@ -55,6 +55,7 @@ namespace Malang.Training
 
         private readonly List<float> accuracySamples = new List<float>();
         private readonly List<float> timingErrors = new List<float>();
+        private readonly List<int> outcomes = new List<int>();
 
         private float beat;
         private float bar;
@@ -71,7 +72,7 @@ namespace Malang.Training
         private float inBandSeconds;
         private float requiredSeconds;
 
-        public int NoteCount => Cfg.Game.s3NoteCount;
+        public int NoteCount => Cfg.S3NoteCount;
         public int NoteIndex => index;
         public int CurrentGrade { get; private set; }
         public NotePhase Phase => phase;
@@ -158,6 +159,7 @@ namespace Malang.Training
             bar = beat * Mathf.Max(1, g.s3BeatsPerBar);
             accuracySamples.Clear();
             timingErrors.Clear();
+            outcomes.Clear();
             index = -1;
             phase = NotePhase.LeadIn;
             Successes = 0;
@@ -305,6 +307,7 @@ namespace Malang.Training
             JudgedCount++;
             if (result == NoteResult.Good)
                 Successes++;
+            outcomes.Add(result == NoteResult.Good ? 1 : 0);
 
             LastResult = result;
             InBand = false;
@@ -341,7 +344,8 @@ namespace Malang.Training
                 score = Successes,
                 windowMs = Cfg.S3WindowMs,
                 accuracyMae = Mean(accuracySamples),
-                timingErrMs = Mean(timingErrors)
+                timingErrMs = Mean(timingErrors),
+                outcomes = outcomes.ToArray()
             };
         }
 

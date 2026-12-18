@@ -61,6 +61,14 @@ namespace Malang.UI
             Refresh();
         }
 
+        /// <summary>키와 형식 인자 여러 개를 함께 바꾼다. 값이 바뀔 때만 호출할 것(할당 발생).</summary>
+        public void SetArgsKey(string newKey, params object[] newArgs)
+        {
+            key = newKey;
+            args = newArgs;
+            Refresh();
+        }
+
         /// <summary>형식 인자를 바꾼다. 값이 바뀔 때만 호출할 것(할당 발생).</summary>
         public void SetArgs(params object[] newArgs)
         {

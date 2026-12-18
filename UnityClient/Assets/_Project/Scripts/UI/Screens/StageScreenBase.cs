@@ -32,6 +32,9 @@ namespace Malang.UI
 
         protected StageBase Stage => stage;
 
+        /// <summary>1–3 (세션 힘 곡선 기록용).</summary>
+        protected abstract int StageNumber { get; }
+
         /// <summary>"다음" 을 눌렀을 때 갈 화면.</summary>
         protected abstract ScreenId NextScreen { get; }
 
@@ -56,7 +59,7 @@ namespace Malang.UI
             stage = CreateStage();
             if (stage != null)
             {
-                stage.Begin(StageConfig.FromDefaults(Config));
+                stage.Begin(SessionManager.StageConfigFor(Config));
                 BindStage(stage);
             }
 
@@ -102,6 +105,7 @@ namespace Malang.UI
                 return;
 
             SessionManager.Advance(Time.deltaTime);
+            SessionManager.Record(StageNumber, input.Grip);
             stage.Tick(input.Grip, StageTime());
 
             UpdateView(stage);

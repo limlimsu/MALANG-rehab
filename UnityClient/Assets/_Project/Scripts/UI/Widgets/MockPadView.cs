@@ -74,6 +74,11 @@ namespace Malang.UI
             GripSource source = GripSource.Instance;
             bool show = PadEnabled && source != null && source.Kind == DeviceKind.Mock;
 
+            // 치료사 화면(어른용)은 쥘 일이 없고 아래 정보 카드를 가리므로 숨긴다.
+            Malang.Core.AppManager app = Malang.Core.AppManager.Instance;
+            if (app != null && app.Router != null && app.Router.Current == Malang.Core.ScreenId.Report)
+                show = false;
+
             if (buttonsRoot.activeSelf != show)
                 buttonsRoot.SetActive(show);
         }

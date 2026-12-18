@@ -46,6 +46,13 @@ MonoBehaviour:
   calNearMaxPercent: 95
   calNearMaxRatio: 0.3
   calMaxAggregate: 0
+  calReleaseFraction: 0.35
+  calReleaseMaxWaitSeconds: 3
+  calGetReadySeconds: 0.8
+  calMinRangeNormalized: 30
+  calReadySeconds: 1.5
+  calRetryDelaySeconds: 1.8
+  calibrateEachSession: 1
   gripThreshold: 50
   releaseThreshold: 20
   s1TargetKills: 10
@@ -115,6 +122,7 @@ MonoBehaviour:
   diffS3WindowStepMs: 25
   diffS3WindowMinMs: 100
   diffS3WindowMaxMs: 400
+  diffMinTrials: 2
   xpPerLevelLow: 150
   xpPerLevelHigh: 250
   xpHighFromLevel: 5
@@ -127,5 +135,11 @@ MonoBehaviour:
   demoChildCode: DEMO-01
   demoLevel: 4
   demoXp: 90
+  demoBestTotal: 8
+  demoShortCourseDefault: 1
+  demoS1TargetKills: 5
+  demoS1TimeLimitSeconds: 45
+  demoS2LaunchTarget: 2
+  demoS3NoteCount: 6
   traceHz: 20
   debugRefreshHz: 10

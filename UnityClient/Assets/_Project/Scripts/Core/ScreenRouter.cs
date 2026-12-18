@@ -13,7 +13,8 @@ namespace Malang.Core
         Stage2,
         Stage3,
         Result,
-        DeviceSelect
+        DeviceSelect,
+        Report
     }
 
     /// <summary>씬 하나 안에서 화면 패널을 하나만 켜 두고 전환한다.</summary>

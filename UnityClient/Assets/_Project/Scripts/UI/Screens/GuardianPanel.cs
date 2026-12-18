@@ -7,7 +7,7 @@ namespace Malang.UI
     /// <summary>
     /// 보호자 모드 패널(메인 위에 겹쳐 뜸).
     /// M2: 언어, 입력 방식(기기 선택 화면), 보정 다시 하기, 화면 세기 버튼 켜기/끄기, 소리 켜기/끄기, 닫기.
-    /// M4 에서 난이도·디버그·초기화(오늘/전체/시연용 프로필)·최근 세션을 추가한다.
+    /// 부스 시연: 코스 길이(시연용 짧은 코스 / 전체), 시연용 프로필로 초기화(= 다음 체험자, F3).
     /// </summary>
     public class GuardianPanel : MonoBehaviour
     {
@@ -23,6 +23,9 @@ namespace Malang.UI
         [SerializeField] private Button soundButton;
         [SerializeField] private LocText soundState;
         [SerializeField] private Button closeButton;
+        [SerializeField] private Button courseButton;
+        [SerializeField] private LocText courseState;
+        [SerializeField] private Button resetDemoButton;
 
         public bool IsOpen => gameObject.activeSelf;
 
@@ -35,6 +38,8 @@ namespace Malang.UI
             mockPadButton.onClick.AddListener(ToggleMockPad);
             soundButton.onClick.AddListener(ToggleSound);
             closeButton.onClick.AddListener(Close);
+            courseButton.onClick.AddListener(ToggleCourse);
+            resetDemoButton.onClick.AddListener(ResetDemo);
         }
 
         private void OnDestroy()
@@ -46,6 +51,8 @@ namespace Malang.UI
             mockPadButton.onClick.RemoveListener(ToggleMockPad);
             soundButton.onClick.RemoveListener(ToggleSound);
             closeButton.onClick.RemoveListener(Close);
+            courseButton.onClick.RemoveListener(ToggleCourse);
+            resetDemoButton.onClick.RemoveListener(ResetDemo);
         }
 
         private void OnEnable()
@@ -54,6 +61,7 @@ namespace Malang.UI
             RefreshLanguageButtons();
             RefreshMockPad();
             RefreshSound();
+            RefreshCourse();
         }
 
         private void OnDisable()
@@ -106,6 +114,26 @@ namespace Malang.UI
         {
             AudioPrefs.SoundEnabled = !AudioPrefs.SoundEnabled;
             RefreshSound();
+        }
+
+        private void ToggleCourse()
+        {
+            DemoSettings.ShortCourse = !DemoSettings.ShortCourse;
+            RefreshCourse();
+        }
+
+        private void RefreshCourse()
+        {
+            courseState.Key = DemoSettings.ShortCourse ? "guard.courseShort" : "guard.courseFull";
+        }
+
+        private void ResetDemo()
+        {
+            Close();
+            if (AppManager.Instance != null)
+                AppManager.Instance.NextVisitor();
+            else
+                ProgressStore.ResetDemo();
         }
 
         private void RefreshSound()

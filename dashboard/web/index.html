@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MALANG Rehab · 치료사 대시보드</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <strong>MALANG Rehab</strong>
+    <span class="brand-sub">치료사 대시보드</span>
+  </div>
+  <div class="live" id="live" title="게임이 저장한 세션 파일을 3초마다 다시 읽습니다">
+    <span class="live-dot" aria-hidden="true"></span><span id="liveText">연결 중…</span>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2 class="side-title">아동</h2>
+    <ul id="childList" class="child-list" aria-label="아동 목록"></ul>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+
+  <main id="main" class="main">
+    <section class="empty" id="emptyState" hidden>
+      <h2>아직 세션이 없습니다</h2>
+      <p>게임에서 오늘의 코스를 한 번 끝내면 여기에 바로 나타납니다.</p>
+      <p class="muted" id="emptyPath"></p>
+    </section>
+
+    <div id="childView" hidden>
+      <section class="child-head">
+        <div>
+          <div class="child-code-row">
+            <h1 id="childCode"></h1>
+            <span class="badge" id="childBadge"></span>
+          </div>
+          <p class="muted" id="childLabel"></p>
+        </div>
+        <p class="sample-note" id="sampleNote" hidden>
+          샘플 데이터 — 장기 기록 화면을 보여 주기 위한 가상 아동입니다. 실제 체험 기록은 ‘부스 체험자’에 쌓입니다.
+        </p>
+      </section>
+
+      <section class="tiles" id="tiles" aria-label="요약"></section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>참여 기록</h2>
+          <span class="muted" id="heatCaption"></span>
+        </div>
+        <div id="heatmap" class="heatmap"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>회차별 변화</h2>
+          <span class="muted">점 하나 = 세션 하나 · 마우스를 올리면 값</span>
+        </div>
+        <div id="trends" class="trends"></div>
+        <p class="muted small" id="trendNote"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>세션 기록</h2>
+          <span class="muted">행을 누르면 힘 곡선과 단계별 결과</span>
+        </div>
+        <div class="table-wrap">
+          <table class="log" id="logTable">
+            <thead>
+              <tr>
+                <th>날짜</th><th>코스</th><th class="num">점수</th>
+                <th class="num">1단계 반복</th><th class="num">반응</th>
+                <th class="num">2단계 정확도</th><th class="num">3단계 성공</th>
+                <th>다음 난이도</th><th>기록</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-back" data-close></div>
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header class="modal-head">
+      <div>
+        <h2 id="mTitle"></h2>
+        <p class="muted" id="mMeta"></p>
+      </div>
+      <button class="close" data-close aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body">
+      <p class="sample-note" id="mSample" hidden>샘플 데이터 — 가상 아동의 힘 곡선입니다.</p>
+      <div class="curve-head">
+        <h3>힘 곡선 <span class="muted">(개인 보정 0–100%)</span></h3>
+        <div class="legend" id="mLegend"></div>
+      </div>
+      <div id="mCurve" class="curve"></div>
+      <div class="stage-cards" id="mStages"></div>
+      <div class="foot-grid" id="mFoot"></div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="tooltip" id="tooltip" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

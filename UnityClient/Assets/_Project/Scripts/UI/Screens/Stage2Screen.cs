@@ -40,6 +40,7 @@ namespace Malang.UI
         private bool landRequested;
 
         public override ScreenId Id => ScreenId.Stage2;
+        protected override int StageNumber => 2;
         protected override ScreenId NextScreen => ScreenId.Stage3;
 
         /// <summary>화면 위 바깥 (새 로켓이 내려오기 시작하는 곳, 날아간 로켓이 사라지는 곳).</summary>
@@ -108,7 +109,7 @@ namespace Malang.UI
 
         protected override void ConfigureGauge(ForceGauge target)
         {
-            // M4: 적응형 난이도가 정한 폭(StageConfig.S2BandWidth)으로 바뀐다.
+            // 적응형 난이도가 정한 폭(StageConfig.S2BandWidth)
             var c = (Stage2Charge)Stage;
             target.ClearZones();
             target.SetBand(c.Low, c.High);
@@ -126,7 +127,7 @@ namespace Malang.UI
         private void SetLaunches(int launches)
         {
             shownLaunches = launches;
-            counterText.SetArgs(launches, Config.s2LaunchTarget);
+            counterText.SetArgs(launches, ((Stage2Charge)Stage).TargetLaunches);
         }
 
         private void SetSecondsLeft(int seconds)

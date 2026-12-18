@@ -16,22 +16,55 @@ namespace Malang.Training
     }
 
     /// <summary>
-    /// 단계 시작 시 넘기는 설정. 기본값은 GameConfig, 적응형 난이도(M4)가 일부 값을 덮어쓴다.
+    /// 단계 시작 시 넘기는 설정. 기본값은 GameConfig.
+    /// 코스 길이(시연용 짧은 코스)와 적응형 난이도가 일부 값을 덮어쓴다.
+    /// 단계 규칙과 화면은 목표 개수·제한 시간·폭을 GameConfig 가 아니라 여기서 읽는다.
     /// </summary>
     public class StageConfig
     {
         public GameConfig Game;
         public float S2BandWidth;
         public float S3WindowMs;
+        public int S1TargetKills;
+        public float S1TimeLimitSeconds;
+        public int S2LaunchTarget;
+        public int S3NoteCount;
+        public bool ShortCourse;
 
+        /// <summary>전체 코스 + 기본 난이도.</summary>
         public static StageConfig FromDefaults(GameConfig game)
         {
             return new StageConfig
             {
                 Game = game,
                 S2BandWidth = game.s2BandWidth,
-                S3WindowMs = game.s3WindowMs
+                S3WindowMs = game.s3WindowMs,
+                S1TargetKills = game.s1TargetKills,
+                S1TimeLimitSeconds = game.s1TimeLimitSeconds,
+                S2LaunchTarget = game.s2LaunchTarget,
+                S3NoteCount = game.s3NoteCount
             };
+        }
+
+        /// <summary>코스 길이와 현재 난이도(프로필 값)를 반영한 설정.</summary>
+        public static StageConfig For(GameConfig game, bool shortCourse, float s2BandWidth, float s3WindowMs)
+        {
+            StageConfig cfg = FromDefaults(game);
+            cfg.ShortCourse = shortCourse;
+            if (s2BandWidth > 0f)
+                cfg.S2BandWidth = s2BandWidth;
+            if (s3WindowMs > 0f)
+                cfg.S3WindowMs = s3WindowMs;
+
+            if (shortCourse)
+            {
+                cfg.S1TargetKills = game.demoS1TargetKills;
+                cfg.S1TimeLimitSeconds = game.demoS1TimeLimitSeconds;
+                cfg.S2LaunchTarget = game.demoS2LaunchTarget;
+                cfg.S3NoteCount = game.demoS3NoteCount;
+            }
+
+            return cfg;
         }
     }
 
@@ -62,5 +95,8 @@ namespace Malang.Training
         // 3단계
         public float windowMs = None;
         public float timingErrMs = None;
+
+        /// <summary>시행별 성공(1)/실패(0), 순서대로. 2·3단계 적응형 난이도가 쓴다.</summary>
+        public int[] outcomes = new int[0];
     }
 }

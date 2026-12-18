@@ -1,3 +1,4 @@
+using Malang.Training;
 using Malang.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,7 +8,8 @@ namespace Malang.Core
 {
     /// <summary>
     /// 앱 시작 시 설정·언어를 준비하고 전역 단축키를 처리한다.
-    /// 단축키: F1 디버그 오버레이, F2 현재 단계 즉시 완료, F4 언어 전환 (F3 은 M4 에서 추가)
+    /// 단축키 (부스 운영자용): F1 디버그 오버레이, F2 현재 단계 즉시 완료, F3 다음 체험자(시연용 초기화 → 메인),
+    /// F4 언어 전환
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public class AppManager : MonoBehaviour
@@ -20,7 +22,8 @@ namespace Malang.Core
         /// 12 = 넓고 낮은 구름 띠·로켓 띄우기·로켓 코, 13 = 구름 제거·그림자·위에서 착지·삼각형 로켓 코,
         /// 14 = 그림자 제거
         /// </summary>
-        public const int ExpectedSceneVersion = 16; // 15 = 3단계 신호→반응·음악·소리 설정, 16 = 3단계 카운트다운 링·버티기 게이지
+        public const int ExpectedSceneVersion = 17; // 15 = 3단계 신호→반응·음악·소리 설정, 16 = 3단계 카운트다운 링·버티기 게이지,
+        // 17 = 부스 시연: 보정 흐름, 결과(경험치·레벨업·새싹), 치료사 화면, 보호자 모드 코스·초기화
 
         [SerializeField] private ScreenRouter router;
         [SerializeField] private DebugOverlay debugOverlay;
@@ -50,6 +53,9 @@ namespace Malang.Core
 
             Config = GameConfig.Get();
             Application.targetFrameRate = Config.targetFrameRate;
+
+            // 다른 창(센서 시뮬레이터, 브리지 콘솔)을 눌러도 멈추지 않게. 에디터 Play 와 빌드 모두 적용.
+            Application.runInBackground = true;
 
             // M4 에서 profile.json 의 language 로 바뀐다.
             Loc.SetLanguage(Config.defaultLanguage);
@@ -83,8 +89,41 @@ namespace Malang.Core
                     stageScreen.DebugComplete();
             }
 
+            if (keyboard.f3Key.wasPressedThisFrame)
+                NextVisitor();
+
             if (keyboard.f4Key.wasPressedThisFrame)
                 Loc.Toggle();
+
+            if (keyboard.f5Key.wasPressedThisFrame)
+                OpenDashboard();
+        }
+
+        /// <summary>
+        /// 치료사 웹 대시보드(dashboard/server.py)를 브라우저로 연다. 방금 끝낸 세션이 있으면 그 세션 상세를 바로 띄운다.
+        /// 서버는 sessions 폴더를 3초마다 읽으므로 따로 업로드할 필요가 없다.
+        /// </summary>
+        public static void OpenDashboard()
+        {
+            const string url = "http://127.0.0.1:8765/";
+            SessionSummary last = SessionManager.LastSummary;
+            string id = last != null && !string.IsNullOrEmpty(last.SavedPath)
+                ? System.IO.Path.GetFileNameWithoutExtension(last.SavedPath)
+                : null;
+            Application.OpenURL(id != null ? url + "#s=" + id : url);
+        }
+
+        /// <summary>
+        /// 다음 체험자: 진행 중인 세션은 기록 없이 버리고, 시연용 프로필(레벨·경험치·난이도)로 되돌린 뒤 메인으로.
+        /// 입력 장치와 보정값은 그대로 둔다 (시작할 때마다 다시 보정).
+        /// </summary>
+        public void NextVisitor()
+        {
+            SessionManager.Abort();
+            ProgressStore.ResetDemo();
+            Debug.Log("MALANG: 다음 체험자 — 시연용 프로필로 초기화");
+            if (router != null)
+                router.Show(ScreenId.Main);
         }
     }
 }

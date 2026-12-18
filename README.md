@@ -22,6 +22,14 @@
 4. 단계별 게임 구현
 5. 기록 저장 및 관리자 웹 연동
 
+## 부스 시연
+
+- 시연 순서와 운영 방법: [docs/DEMO_SCENARIO.md](docs/DEMO_SCENARIO.md)
+- 말랑이 없이 센서 경로 시험: `python tools/sensor_simulator.py` (Unity 입력 방식 › USB 센서 (UDP 브리지))
+- 치료사 웹 대시보드: `dashboard/start_dashboard.bat` 또는 `python dashboard/server.py` → http://127.0.0.1:8765
+  - Unity가 저장한 세션 기록(`sessions/*.json`)을 3초마다 읽어 보여 줍니다. 게임에서 F5를 누르면 방금 세션이 열립니다.
+  - 장기 기록 화면용 샘플 아동(가상 데이터)이 함께 나옵니다. 끄려면 `--no-sample`.
+
 ## 프로젝트 상태
 
 개발 초기 단계입니다. 센서 배치, 게임 판정 기준, 세부 기술 구성은 시제품 시험 결과에 따라 확정합니다.
