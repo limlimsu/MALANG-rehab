@@ -207,6 +207,9 @@ namespace Malang.UI
                 source.SetRest(flow.Rest);
                 source.SetMax(flow.Max);
                 Debug.Log("[Calibration] rest " + flow.Rest.ToString("0.0") + ", max " + flow.Max.ToString("0.0"));
+                if (flow.RestAcceptedUnstable)
+                    Debug.LogWarning("[Calibration] 휴식값이 계속 흔들려(SD " + flow.LastRestSd.ToString("0") +
+                                     ") 재시도 한도 뒤 평균으로 진행했습니다. 센서 배선·잡음을 확인하세요.");
             }
 
             Continue();

@@ -271,6 +271,18 @@ namespace Malang.EditorTools
             }
 
             Check("보정: 휴식 중 손이 움직이면 휴식 다시", flow.Step == CalStep.Rest && flow.RestRetried);
+
+            // 계속 흔들리면(센서 잡음이 큰 경우) 재시도 한도 뒤에는 평균으로 넘어간다
+            for (int i = 0; t <= (g.calRestMaxRetries + 1) * g.calRestSeconds + 2 * Dt; i++)
+            {
+                if (flow.Step != CalStep.Rest)
+                    break;
+                flow.Tick(i % 2 == 0 ? 400f : 700f, t);
+                t += Dt;
+            }
+
+            Check("보정: 휴식이 끝까지 흔들려도 무한 반복하지 않음",
+                flow.Step == CalStep.GetReady && flow.RestAcceptedUnstable && Mathf.Abs(flow.Rest - 550f) < 20f);
         }
 
         private static void Calibration_ExtraTrial()

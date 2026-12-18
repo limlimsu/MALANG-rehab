@@ -67,9 +67,12 @@
 1. Unity에서 프로젝트를 열고 메뉴 **MALANG › Build Scene** 실행 (화면 구성이 바뀌어서 한 번 필요합니다).
 2. 메뉴 **MALANG › Self Test › Demo Logic**, **Stage Rules** 실행 → Console에 실패 0 확인.
 3. 센서 사용 시
-   - ESP32를 USB로 연결하고 `python tools/sensor_bridge.py --port COM3` 실행 (포트는 장치 관리자에서 확인).
+   - 노트북마다 처음 한 번: `pip install -r tools/requirements.txt` (pyserial).
+   - ESP32에 `firmware/fsr_four/fsr_four.ino`가 올라가 있어야 합니다. Arduino IDE에서 보드 **ESP32C3 Dev Module**, **USB CDC On Boot: Enabled**로 업로드하세요 (꺼져 있으면 USB로 값이 안 나옵니다).
+   - Arduino 시리얼 모니터를 닫고 `python tools/sensor_bridge.py` 실행. ESP32 포트를 자동으로 찾습니다. 못 찾으면 보이는 포트 목록이 나오니 `--port COM5`처럼 지정하세요.
+   - 브리지 창에 `50.0 Hz | 센서값: …`이 1초마다 찍히고, 말랑이를 쥐면 숫자가 바뀌는지 확인.
    - 앱에서 보호자 모드 › 입력 방식 › **개발용: USB 센서 (UDP 브리지)** 선택.
-   - F1로 수신 Hz가 약 50인지 확인.
+   - F1로 수신 Hz가 약 50인지 확인. 그다음 한 판 보정까지 해 보세요. 보정의 "힘 빼기"가 계속 반복되면 센서 잡음이 큰 것입니다. 2번 다시 잰 뒤에는 자동으로 넘어가고, Unity Console에 경고가 남습니다.
 4. 말랑이 없이 **센서 경로 그대로** 연습할 때: `python tools/sensor_simulator.py` 실행 → 앱에서 입력 방식 › **개발용: USB 센서 (UDP 브리지)**. 시뮬레이터 창의 분홍 말랑이를 마우스로 누르거나 1·2·3·Space로 쥡니다. 보정·필터까지 실제 센서와 똑같이 거칩니다. "손 힘" 슬라이더로 체험자마다 다른 힘, "전송" 체크로 연결 끊김을 시험해 볼 수 있어요. (`sensor_bridge.py`와 동시에 켜지 마세요. 둘 다 같은 포트로 보냅니다.)
 5. 센서 없이 할 때 (가장 간단): 입력 방식 › **테스트용 모의 입력**. 화면 왼쪽 아래 버튼(살짝/보통/세게/꾹), 키보드 1·2·3·Space, 마우스 누르기로 쥐기를 흉내 냅니다.
 6. 보호자 모드에서 코스 길이 = **시연 (짧게)**, 소리 = 켜기 확인. 스피커 볼륨 확인 (3단계는 음악이 박자 안내입니다).

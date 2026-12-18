@@ -1,0 +1,2 @@
+# tools/sensor_bridge.py, sensor_logger.py 용 (sensor_simulator.py 와 dashboard 는 표준 라이브러리만 씀)
+pyserial>=3.5

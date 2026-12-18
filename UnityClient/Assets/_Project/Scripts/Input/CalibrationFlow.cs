@@ -31,6 +31,7 @@ namespace Malang.Input
         private double stepStart;
         private float peak;
         private bool extraUsed;
+        private int restRetries;
 
         public CalibrationFlow(GameConfig config, bool normalizedInput)
         {
@@ -42,6 +43,12 @@ namespace Malang.Input
 
         /// <summary>휴식을 다시 재는 중 (손이 움직였음).</summary>
         public bool RestRetried { get; private set; }
+
+        /// <summary>휴식이 끝까지 흔들려서 재시도 한도 뒤 그대로 받아들였음 (센서 잡음이 큰 경우).</summary>
+        public bool RestAcceptedUnstable { get; private set; }
+
+        /// <summary>마지막 휴식 측정의 표준편차 (채널 합, 디버그·운영자 확인용).</summary>
+        public float LastRestSd { get; private set; }
 
         public float Rest { get; private set; }
         public float Max { get; private set; }
@@ -71,6 +78,9 @@ namespace Malang.Input
             peaks.Clear();
             extraUsed = false;
             RestRetried = false;
+            RestAcceptedUnstable = false;
+            restRetries = 0;
+            LastRestSd = 0f;
             Rest = 0f;
             Max = 0f;
             FailReasonKey = null;
@@ -134,14 +144,23 @@ namespace Malang.Input
 
             float sd = Mathf.Sqrt(variance / Mathf.Max(1, restSamples.Count));
             restSamples.Clear();
+            LastRestSd = sd;
 
             // 모의 입력은 0–100 이라 원시값 기준 SD 를 비율로 줄여 쓴다.
             float limit = cfg.calRestStableSD * (minRange / Mathf.Max(1f, cfg.calMinRange));
             if (sd > limit)
             {
-                RestRetried = true;
-                Enter(CalStep.Rest, t);
-                return;
+                if (restRetries < cfg.calRestMaxRetries)
+                {
+                    restRetries++;
+                    RestRetried = true;
+                    Enter(CalStep.Rest, t);
+                    return;
+                }
+
+                // 센서 잡음 자체가 큰 경우: 끝없이 "가만히"를 반복하지 않고 평균으로 진행한다.
+                // 쥐는 힘(최소 범위 이상)에 비하면 잡음은 작아서 0–100% 환산에는 문제가 없다.
+                RestAcceptedUnstable = true;
             }
 
             Rest = mean;

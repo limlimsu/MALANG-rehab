@@ -37,6 +37,7 @@ MonoBehaviour:
   rawChannelMax: 4095
   calRestSeconds: 2
   calRestStableSD: 40
+  calRestMaxRetries: 2
   calMaxTrials: 3
   calMaxWindowSeconds: 3
   calMaxPeakDeviation: 0.2

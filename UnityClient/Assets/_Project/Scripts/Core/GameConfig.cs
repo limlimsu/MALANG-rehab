@@ -85,6 +85,8 @@ namespace Malang.Core
         public float calRestSeconds = 2f;
         [Tooltip("휴식값 측정 중 채널 합 표준편차가 이 값을 넘으면 다시 측정 (원시값 단위)")]
         public float calRestStableSD = 40f;
+        [Tooltip("휴식이 계속 흔들리면 이 횟수만큼만 다시 재고, 그다음엔 그 평균을 휴식값으로 쓴다 (부스에서 무한 반복 방지)")]
+        public int calRestMaxRetries = 2;
         public int calMaxTrials = 3;
         public float calMaxWindowSeconds = 3f;
         [Tooltip("최대 측정 피크 간 편차 비율이 이 값을 넘으면 1회 추가")]

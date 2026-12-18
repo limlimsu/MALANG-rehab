@@ -408,7 +408,7 @@ def main():
     url = f"http://127.0.0.1:{args.port}/"
     print("MALANG 치료사 대시보드")
     print(f"  주소     : {url}")
-    print(f"  세션 폴더: {app.store.sessions_dir}" + ("" if os.path.isdir(app.store.sessions_dir) else "  (아직 없음 — 게임을 한 번 끝내면 생깁니다)"))
+    print(f"  세션 폴더: {app.store.sessions_dir}" + ("" if os.path.isdir(app.store.sessions_dir) else "  (아직 없음 - 게임을 한 번 끝내면 생깁니다)"))
     print(f"  샘플 기록: {'켬' if app.samples_enabled else '끔'}")
     print("  종료     : Ctrl+C")
     if not args.no_browser:
